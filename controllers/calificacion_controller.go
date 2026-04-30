@@ -78,4 +78,13 @@ func UpdateCalificacion(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, map[string]string{"message": "Calificacion actualizada correctamente"})
 }
 
-
+//delete calificacion
+func DeleteCalificacion(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+	_, err := config.DB.Exec(`DELETE FROM "Transacciones_comunicacion"."Calificacion" WHERE id_calificacion=$1`, id)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 200, map[string]string{"message": "Calificacion eliminada correctamente"})
+}
