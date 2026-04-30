@@ -78,3 +78,13 @@ func UpdateReporte(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, map[string]string{"message": "Reporte actualizado correctamente"})
 }
 
+//delete reporte
+func DeleteReporte(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+	_, err := config.DB.Exec(`DELETE FROM "Transacciones_comunicacion"."Reporte" WHERE id_reporte=$1`, id)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 200, map[string]string{"message": "Reporte eliminado correctamente"})
+}
