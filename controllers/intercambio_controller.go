@@ -44,3 +44,38 @@ func GetIntercambioByID(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, i)
 }
 
+//create intercambio
+func CreateIntercambio(w http.ResponseWriter, r *http.Request) {
+	var i models.Intercambio
+	if err := json.NewDecoder(r.Body).Decode(&i); err != nil {
+		respondJSON(w, 400, map[string]string{"error": "JSON invalido"})
+		return
+	}
+	err := config.DB.QueryRow(
+		`INSERT INTO "Transacciones_comunicacion"."Intercambio" (id_publicacion, id_usuario_interesado, estado, mensaje_inicial, activo) VALUES ($1,$2,$3,$4,$5) RETURNING id_intercambio`,
+		i.ID_Publicacion, i.ID_UsuarioInteresado, i.Estado, i.MensajeInicial, i.Activo,
+	).Scan(&i.ID_Intercambio)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 201, i)
+}
+
+//update intercambio
+func UpdateIntercambio(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+	var i models.Intercambio
+	json.NewDecoder(r.Body).Decode(&i)
+	_, err := config.DB.Exec(
+		`UPDATE "Transacciones_comunicacion"."Intercambio" SET estado=$1, mensaje_inicial=$2, activo=$3 WHERE id_intercambio=$4`,
+		i.Estado, i.MensajeInicial, i.Activo, id,
+	)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 200, map[string]string{"message": "Intercambio actualizado correctamente"})
+}
+
+
