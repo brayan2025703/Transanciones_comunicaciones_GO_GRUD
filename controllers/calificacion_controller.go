@@ -1,0 +1,45 @@
+package controllers
+
+import (
+	"Transacciones_GO_CRUD/config"
+	"Transacciones_GO_CRUD/models"
+	"encoding/json"
+	"net/http"
+
+	"github.com/gorilla/mux" //libreria crear rutas
+)
+
+//get all
+func GetAllCalificacion(w http.ResponseWriter, r *http.Request) {
+	rows, err := config.DB.Query(`SELECT id_calificacion, id_intercambio, id_usuario_califica, id_usuario_calificado, puntuacion, comentario, activo, fecha_creacion, fecha_modificacion FROM "Transacciones_comunicacion"."Calificacion"`)
+
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	defer rows.Close()
+
+	var list []models.Calificacion
+	for rows.Next() {
+		var c models.Calificacion
+		rows.Scan(&c.ID_Calificacion, &c.ID_Intercambio, &c.ID_UsuarioCalifica, &c.ID_UsuarioCalificado, &c.Puntuacion, &c.Comentario, &c.Activo, &c.FechaCreacion, &c.FechaModificacion)
+		list = append(list, c)
+	}
+	respondJSON(w, 200, list)
+}
+
+//get by id
+func GetCalificacionByID(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+
+	var c models.Calificacion
+	err := config.DB.QueryRow(
+		`SELECT id_calificacion, id_intercambio, id_usuario_califica, id_usuario_calificado, puntuacion, comentario, activo, fecha_creacion, fecha_modificacion FROM "Transacciones_comunicacion"."Calificacion" WHERE id_calificacion=$1`, id).
+		Scan(&c.ID_Calificacion, &c.ID_Intercambio, &c.ID_UsuarioCalifica, &c.ID_UsuarioCalificado, &c.Puntuacion, &c.Comentario, &c.Activo, &c.FechaCreacion, &c.FechaModificacion)
+
+	if err != nil {
+		respondJSON(w, 404, map[string]string{"error": "Calificacion no encontrada"})
+		return
+	}
+	respondJSON(w, 200, c)
+}
