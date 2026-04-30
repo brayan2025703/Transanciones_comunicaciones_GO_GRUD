@@ -43,3 +43,39 @@ func GetContactoWhatsAppByID(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, c)
 }
+
+//create contacto whatsapp
+func CreateContactoWhatsApp(w http.ResponseWriter, r *http.Request) {
+	var c models.ContactoWhatsApp
+	if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
+		respondJSON(w, 400, map[string]string{"error": "JSON invalido"})
+		return
+	}
+	err := config.DB.QueryRow(
+		`INSERT INTO "Transacciones_comunicacion"."ContactoWhatsApp" (id_publicacion, id_usuario_interesado, id_usuario_propietario, activo) VALUES ($1,$2,$3,$4) RETURNING id_contacto`,
+		c.ID_Publicacion, c.ID_UsuarioInteresado, c.ID_UsuarioPropietario, c.Activo,
+	).Scan(&c.ID_Contacto)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 201, c)
+}
+
+//update contacto whatsapp
+func UpdateContactoWhatsApp(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+	var c models.ContactoWhatsApp
+	json.NewDecoder(r.Body).Decode(&c)
+	_, err := config.DB.Exec(
+		`UPDATE "Transacciones_comunicacion"."ContactoWhatsApp" SET id_publicacion=$1, id_usuario_interesado=$2, id_usuario_propietario=$3, activo=$4 WHERE id_contacto=$5`,
+		c.ID_Publicacion, c.ID_UsuarioInteresado, c.ID_UsuarioPropietario, c.Activo, id,
+	)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 200, map[string]string{"message": "Contacto WhatsApp actualizado correctamente"})
+}
+
+
