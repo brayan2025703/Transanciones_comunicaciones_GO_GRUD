@@ -44,3 +44,37 @@ func GetReporteByID(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, rep)
 }
 
+//create reporte
+func CreateReporte(w http.ResponseWriter, r *http.Request) {
+	var rep models.Reporte
+	if err := json.NewDecoder(r.Body).Decode(&rep); err != nil {
+		respondJSON(w, 400, map[string]string{"error": "JSON invalido"})
+		return
+	}
+	err := config.DB.QueryRow(
+		`INSERT INTO "Transacciones_comunicacion"."Reporte" (id_usuario, id_publicacion, descripcion, estado, activo) VALUES ($1,$2,$3,$4,$5) RETURNING id_reporte`,
+		rep.ID_Usuario, rep.ID_Publicacion, rep.Descripcion, rep.Estado, rep.Activo,
+	).Scan(&rep.ID_Reporte)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 201, rep)
+}
+
+//update reporte
+func UpdateReporte(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+	var rep models.Reporte
+	json.NewDecoder(r.Body).Decode(&rep)
+	_, err := config.DB.Exec(
+		`UPDATE "Transacciones_comunicacion"."Reporte" SET descripcion=$1, estado=$2, activo=$3 WHERE id_reporte=$4`,
+		rep.Descripcion, rep.Estado, rep.Activo, id,
+	)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 200, map[string]string{"message": "Reporte actualizado correctamente"})
+}
+
