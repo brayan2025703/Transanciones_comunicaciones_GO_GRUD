@@ -78,4 +78,13 @@ func UpdateContactoWhatsApp(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, map[string]string{"message": "Contacto WhatsApp actualizado correctamente"})
 }
 
-
+//delete contacto whatsapp
+func DeleteContactoWhatsApp(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+	_, err := config.DB.Exec(`DELETE FROM "Transacciones_comunicacion"."ContactoWhatsApp" WHERE id_contacto=$1`, id)
+	if err != nil {
+		respondJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	respondJSON(w, 200, map[string]string{"message": "Contacto WhatsApp eliminado correctamente"})
+}
