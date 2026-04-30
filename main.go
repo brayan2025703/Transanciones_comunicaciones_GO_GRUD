@@ -26,3 +26,21 @@ func enableCORS(next http.Handler) http.Handler {
 	})
 }
 
+func main() {
+	config.ConnectDB() //conectar DB
+
+	//RUTAS DE LA API
+	r := mux.NewRouter()
+	routes.RegisterIntercambioRoutes(r)      //registrar rutas de intercambio
+	routes.RegisterContactoWhatsAppRoutes(r) //registrar rutas de contacto whatsapp
+	routes.RegisterCalificacionRoutes(r)     //registrar rutas de calificacion
+	routes.RegisterReporteRoutes(r)          //registrar rutas de reporte
+
+	port := os.Getenv("INSCRIPCION_CRUD_HTTP_PORT")
+	if port == "" {
+		port = "8081"
+	}
+
+	log.Println("servidor corriendo en el puerto", port)
+	http.ListenAndServe(":"+port, enableCORS(r))
+}
