@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"os"
 
-	"Transacciones_GO_CRUD/config"
-	"Transacciones_GO_CRUD/routes"
+	"TRANSANCIONES_COMUNICACIONES_GO_GRUD/config"
+	"TRANSANCIONES_COMUNICACIONES_GO_GRUD/routes"
 
 	"github.com/gorilla/mux"
 )

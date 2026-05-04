@@ -1,8 +1,8 @@
 package controllers
 
 import (
-	"Transacciones_GO_CRUD/config"
-	"Transacciones_GO_CRUD/models"
+	"TRANSANCIONES_COMUNICACIONES_GO_GRUD/config"
+	"TRANSANCIONES_COMUNICACIONES_GO_GRUD/models"
 	"encoding/json"
 	"net/http"
 

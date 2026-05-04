@@ -1,8 +1,8 @@
 package controllers
 
 import (
-	"Transacciones_GO_CRUD/config"
-	"Transacciones_GO_CRUD/models"
+	"TRANSANCIONES_COMUNICACIONES_GO_GRUD/config"
+	"TRANSANCIONES_COMUNICACIONES_GO_GRUD/models"
 	"encoding/json"
 	"net/http"
 
@@ -68,7 +68,7 @@ func UpdateIntercambio(w http.ResponseWriter, r *http.Request) {
 	var i models.Intercambio
 	json.NewDecoder(r.Body).Decode(&i)
 	_, err := config.DB.Exec(
-		`UPDATE "Transacciones_comunicacion"."Intercambio" SET estado=$1, mensaje_inicial=$2, activo=$3 WHERE id_intercambio=$4`,
+		`   "Transacciones_comunicacion"."Intercambio" SET estado=$1, mensaje_inicial=$2, activo=$3 WHERE id_intercambio=$4`,
 		i.Estado, i.MensajeInicial, i.Activo, id,
 	)
 	if err != nil {

@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"Transacciones_GO_CRUD/controllers"
+	"TRANSANCIONES_COMUNICACIONES_GO_GRUD/controllers"
 
 	"github.com/gorilla/mux"
 )
